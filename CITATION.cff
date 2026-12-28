@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper."
+title: "shipping-attention-bluesky: analysis code"
+authors:
+  - family-names: Naganawa
+    given-names: Hisatoshi
+    orcid: "https://orcid.org/0009-0009-3023-8080"
+  - family-names: Yoshida
+    given-names: Mitsuo
+license: MIT
+repository-code: "https://github.com/hisa0331/shipping-attention-bluesky"
+preferred-citation:
+  type: article
+  title: "Regulatory events and issue segmentation in public attention to the environmental burdens of shipping on Bluesky"
+  authors:
+    - family-names: Naganawa
+      given-names: Hisatoshi
+    - family-names: Yoshida
+      given-names: Mitsuo
+  journal: "PNAS Nexus"
+  notes: "Submitted"

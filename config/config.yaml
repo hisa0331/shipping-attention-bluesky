@@ -1,0 +1,119 @@
+# ---------------------------------------------------------------------------
+# shipsense: main analysis configuration
+# All relative paths are resolved from the project root.
+# Record the exact version of this file used for each analysis (see README).
+# ---------------------------------------------------------------------------
+
+project:
+  name: shipping-emissions-bluesky
+  seed: 42
+
+period:
+  # Study period (inclusive start, exclusive end). Report in the paper:
+  # "Posts published between January 1, 2025 and December 31, 2026 were collected."
+  # No time filtering: every hit from the earliest possible date to the collection time.
+  start: "2000-01-01"
+  end: "2026-09-29"          # collection date (exclusive)
+  # windows before this date are searched as one window (split adaptively if it has hits)
+  monthly_from: "2022-10-01"
+  # Time-slice size used for search pagination (API result caps are per query)
+  search_slice: month        # month | week
+
+paths:
+  raw: data/raw
+  processed: data/processed
+  metadata: data/metadata
+  validation: data/validation
+  results: results
+  figures: figures
+  keywords: config/keywords.yaml
+  events: config/events.csv
+  actor_rules: config/actor_rules.yaml
+  actor_overrides: config/actor_overrides.csv
+  url_domains: config/url_domains.yaml
+
+api:
+  # Unauthenticated AppView (public.api.bsky.app currently returns 403 for searchPosts)
+  appview: https://api.bsky.app
+  # If BSKY_HANDLE and BSKY_APP_PASSWORD are set, requests are authenticated
+  # through this PDS (higher, more stable rate limits).
+  pds: https://bsky.social
+  page_limit: 100            # max results per page (API maximum = 100)
+  max_pages_per_query: 200   # safety cap per (query, time slice)
+  min_slice_hours: 1         # truncated windows are split down to this size
+  sleep_seconds: 0.3         # polite delay between requests
+  max_retries: 6
+  timeout: 30
+
+jetstream:
+  url: wss://jetstream2.us-east.bsky.network/subscribe
+  collections: [app.bsky.feed.post, app.bsky.feed.repost]
+  rotate_every: 50000        # records per output file
+
+enrichment:
+  fetch_profiles: true
+  fetch_reposts: true        # app.bsky.feed.getRepostedBy for posts with repostCount > 0
+  fetch_quotes: true         # app.bsky.feed.getQuotes for posts with quoteCount > 0
+  fetch_likes: true          # app.bsky.feed.getLikes (with like timestamps) for posts with likeCount > 0
+  min_likes_to_fetch: 1
+  workers: 4                 # parallel requests during enrichment
+  min_reposts_to_fetch: 1
+  min_quotes_to_fetch: 1
+
+language:
+  primary: en                # language for text analysis (topic model)
+  restrict_primary: false    # false: networks and activity use posts in all languages
+  identify: [en, ja, de, sv, nl, fr, es]
+  use_langdetect_fallback: true
+
+preprocessing:
+  # Use link-card title/description (embed.external) in addition to post text
+  # for relevance matching and topic tagging.
+  include_link_card_text: true
+  # If createdAt and indexedAt differ by more than this, use indexedAt
+  # (guards against back-dated / clock-skewed posts).
+  max_created_indexed_gap_hours: 24
+
+bots:
+  threshold: 0.5             # bot_score >= threshold -> flagged as automated
+  high_activity_quantile: 0.99
+
+network:
+  layers: [mention, reply, quote, repost]
+  remove_self_loops: true
+  betweenness_exact_max_nodes: 5000   # above this, use k-sample approximation
+  betweenness_k: 1000
+  min_component_size: 2
+
+community:
+  primary: leiden
+  resolution: 1.0
+  n_seeds: 10                # seeds for Leiden stability analysis
+  min_community_size: 5      # smaller communities are reported as "other"
+
+nlp:
+  bertopic:
+    enabled: true
+    embedding_model: sentence-transformers/all-MiniLM-L6-v2
+    min_topic_size: 15
+    nr_topics: auto
+  stance:
+    method: lexicon          # lexicon | supervised (needs coded data)
+  sentiment:
+    enabled: false           # optional; downloads a transformer model
+    model: cardiffnlp/twitter-roberta-base-sentiment-latest
+
+temporal:
+  frequency: MS              # pandas offset alias: MS = month start
+  event_window_days: 30
+  rolling_days: 7
+
+validation:
+  sample_size: 800
+  n_coders: 2
+  include_negative_candidates: 100   # posts rejected by the relevance filter
+
+privacy:
+  pseudonymize_individuals: true     # individuals shown as pseudonyms in results/
+  salt_env: SHIPSENSE_SALT           # env var holding hashing salt (keep secret)
+  publishable_actor_types: [ngo, government, media, maritime_industry, port, energy_industry]

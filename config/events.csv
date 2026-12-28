@@ -1,0 +1,7 @@
+event_id,date,event_type,label,status,source
+E01,2025-01-01,regulation,FuelEU Maritime applies from 1 January 2025,verified 2026-09-27 (pre-window outside study period),https://transport.ec.europa.eu/
+E02,2025-04-11,imo_policy,MEPC 83 (7-11 Apr 2025) approves draft IMO Net-Zero Framework,verified 2026-09-27,https://www.imo.org/en/mediacentre/meetingsummaries/pages/mepc-83rd-session.aspx
+E03,2025-05-01,regulation,Mediterranean Sea SOx Emission Control Area takes effect,verified 2026-09-27,https://www.imo.org/en/mediacentre/pages/whatsnew-2254.aspx
+E04,2025-10-17,imo_policy,MEPC/ES.2 (14-17 Oct 2025) adjourns adoption of the Net-Zero Framework for one year,verified 2026-09-27,https://www.imo.org/en/mediacentre/pressbriefings/pages/imo-net-zero-shipping-talks-to-resume-in-2026.aspx
+E05,2026-01-01,regulation,EU ETS maritime covers methane and N2O from 1 January 2026,verified 2026-09-27,https://climate.ec.europa.eu/areas-action/transport-decarbonisation/reducing-emissions-shipping-sector_en
+E06,2026-05-01,imo_policy,MEPC 84 (27 Apr-1 May 2026) ends without agreement on the Net-Zero Framework; new North-East Atlantic ECA adopted,verified 2026-09-27,https://www.imo.org/en/mediacentre/meetingsummaries/pages/preview-mepc-84.aspx

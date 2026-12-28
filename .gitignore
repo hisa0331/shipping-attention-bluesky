@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.DS_Store
+.env
+# Collected social-media data are not redistributed here (see README)
+data/raw/
+data/processed/
+data/metadata/
+data/validation/
+data/external/*.tsv
+data/external/*.csv
+results/
+figures/

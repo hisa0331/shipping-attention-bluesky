@@ -1,0 +1,46 @@
+# ---------------------------------------------------------------------------
+# Burden themes of shipping (Table 1 of the paper): five burden themes
+# (T1-T5) plus climate (T0).
+# A post belongs to a theme if it matches any term of that theme (OR).
+# Term syntax: see keywords.yaml.
+# ---------------------------------------------------------------------------
+themes:
+  T1_air_health:
+    label_ja: 大気排出と健康
+    label_en: Atmospheric emissions and health
+    terms: [cs:SOx, cs:SOX, SO2, SO₂, sulphur, sulfur, cs:NOx, cs:NOX, NO2, NO₂, nitrogen oxide*, PM2.5, PM10, particulate*,
+            black carbon, soot, air pollution, air quality, smog, asthma, respiratory, lung*, cardiovascular, heart disease,
+            premature death*, mortality, health, environmental justice, fenceline, port communit*, residents, occupational,
+            dockworker*, port worker*, seafarer health]
+  T2_discharges:
+    label_ja: 排出水・化学汚染・生物侵入
+    label_en: Discharges, chemical pollution and invasions
+    terms: [washwater, wash water, scrubber discharge*, open-loop, bilge*, sewage, greywater, grey water, oily waste,
+            oil spill*, oil slick*, spill*, dumping, dumped, antifouling, anti-fouling, cargo residue*, plastic pellet*,
+            nurdle*, plastic pollution, microplastic*, ballast water, invasive species, biofouling, toxic waste, chemical*]
+  T3_physical:
+    label_ja: 物理的攪乱と生態系
+    label_en: Physical disturbance and ecosystems
+    terms: [underwater noise, noise pollution, ship noise, vessel noise, noise, whale*, vessel strike*, ship strike*,
+            collision* with whale*, wake*, seabed, sea floor, seafloor, sediment*, resuspension, light pollution,
+            artificial light, coral*, seagrass, marine life, marine mammal*, biodiversity, ecosystem*, habitat*]
+  T4_fuels:
+    label_ja: 代替燃料とライフサイクル
+    label_en: Alternative fuels and life cycle
+    terms: [cs:LNG, liquefied natural gas, methane slip, ammonia, hydrogen, methanol, biofuel*, bio-fuel*, e-fuel*,
+            alternative fuel*, zero-emission fuel*, green fuel*, lifecycle, life-cycle, life cycle, well-to-wake,
+            well-to-wheel, shore power, onshore power, cold ironing, electric ship*, electric ferr*, battery-electric,
+            battery ship*, wind propulsion, wind-assisted, rotor sail*, sail cargo, nuclear-powered, nuclear powered,
+            carbon capture, onboard capture, fuel cell*]
+  T5_governance:
+    label_ja: 監視・規制・ガバナンス
+    label_en: Monitoring, regulation and governance
+    terms: [cs:IMO, International Maritime Organization, MARPOL, Annex VI, cs:MEPC, cs:ECA, cs:ECAs, cs:SECA,
+            emission control area*, net-zero framework, net zero framework, carbon levy, levy, carbon price, carbon tax,
+            FuelEU, cs:ETS, emissions trading, regulation*, regulator*, legislation, policy, policies, ban, banned,
+            enforce*, fined, fine, monitoring, sniffer*, satellite*, cs:AIS, compliance, inspection*]
+  T0_climate:
+    label_ja: 気候強制（温室効果ガス）
+    label_en: Climate forcing (greenhouse gases)
+    terms: [CO2, CO₂, carbon dioxide, greenhouse gas*, GHG*, methane, climate, global warming, net zero, net-zero,
+            decarboni*, carbon emission*, carbon footprint]

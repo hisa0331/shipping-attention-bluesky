@@ -1,0 +1,145 @@
+# ---------------------------------------------------------------------------
+# External-link source classification (Section 19, Option A):
+# "Which scientific / policy information flows into the network?"
+# Matching is on the registered domain suffix (e.g. "nature.com" matches
+# "www.nature.com"). Extend these lists as you inspect results/links/.
+# ---------------------------------------------------------------------------
+
+scientific:
+  - doi.org
+  - nature.com
+  - science.org
+  - sciencedirect.com
+  - springer.com
+  - link.springer.com
+  - wiley.com
+  - onlinelibrary.wiley.com
+  - acs.org
+  - pubs.acs.org
+  - copernicus.org
+  - acp.copernicus.org
+  - iopscience.iop.org
+  - tandfonline.com
+  - mdpi.com
+  - frontiersin.org
+  - plos.org
+  - pnas.org
+  - thelancet.com
+  - bmj.com
+  - arxiv.org
+  - essopenarchive.org
+  - researchgate.net
+  - ncbi.nlm.nih.gov
+  - pubmed.ncbi.nlm.nih.gov
+  - agupubs.onlinelibrary.wiley.com
+  - theicct.org
+  - zenodo.org
+
+imo_intergovernmental:
+  - imo.org
+  - unctad.org
+  - unep.org
+  - who.int
+  - ipcc.ch
+  - unfccc.int
+  - europa.eu
+  - ec.europa.eu
+  - emsa.europa.eu
+  - eea.europa.eu
+  - oecd.org
+  - itf-oecd.org
+
+government:
+  - gov.uk
+  - epa.gov
+  - arb.ca.gov
+  - noaa.gov
+  - nasa.gov
+  - gc.ca
+  - canada.ca
+  - gov.au
+  - env.go.jp
+  - mlit.go.jp
+  - bundesregierung.de
+  - umweltbundesamt.de
+  - rijksoverheid.nl
+  - naturvardsverket.se
+  - transportstyrelsen.se
+
+ngo:
+  - transportenvironment.org
+  - cleanshipping.org
+  - pacificenvironment.org
+  - opportunitygreen.org
+  - stand.earth
+  - catf.us
+  - edf.org
+  - earthjustice.org
+  - greenpeace.org
+  - wwf.org
+  - foe.org
+  - seas-at-risk.org
+  - oceanconservancy.org
+  - umas.co.uk
+  - globalmaritimeforum.org
+
+industry:
+  - ics-shipping.org
+  - bimco.org
+  - dnv.com
+  - lr.org
+  - maersk.com
+  - wartsila.com
+  - man-es.com
+  - worldshipping.org
+  - sea-lng.org
+  - offshore-energy.biz
+
+news:
+  - reuters.com
+  - bloomberg.com
+  - ft.com
+  - theguardian.com
+  - nytimes.com
+  - washingtonpost.com
+  - bbc.co.uk
+  - bbc.com
+  - apnews.com
+  - cnn.com
+  - politico.eu
+  - politico.com
+  - euronews.com
+  - dw.com
+  - lemonde.fr
+  - spiegel.de
+  - nrc.nl
+  - svt.se
+  - nhk.or.jp
+  - asahi.com
+  - carbonbrief.org
+  - insideclimatenews.org
+  - grist.org
+  - theconversation.com
+  - splash247.com
+  - lloydslist.com
+  - tradewindsnews.com
+  - gcaptain.com
+  - hellenicshippingnews.com
+  - seatrade-maritime.com
+  - maritime-executive.com
+  - safety4sea.com
+  - rivieramm.com
+  - shippingwatch.com
+  - climatechangenews.com
+
+social_video:
+  - youtube.com
+  - youtu.be
+  - bsky.app
+  - x.com
+  - twitter.com
+  - linkedin.com
+  - instagram.com
+  - tiktok.com
+  - facebook.com
+  - mastodon.social

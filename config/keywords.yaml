@@ -1,0 +1,253 @@
+# ---------------------------------------------------------------------------
+# Concept dictionary (Section 6) and dataset definitions (Section 7)
+#
+# Term syntax (used everywhere in this file):
+#   plain text      case-insensitive, whole-word / whole-phrase match
+#   word*           trailing wildcard  (vessel* -> vessel, vessels)
+#   cs:TERM         case-sensitive     (cs:IMO does not match "imo")
+#   re:PATTERN      raw regular expression (case-insensitive)
+# ---------------------------------------------------------------------------
+
+categories:
+  A_ship:
+    - ship
+    - ships
+    - shipping
+    - vessel*
+    - maritime
+    - marine transport
+    - cargo ship*
+    - container ship*
+    - containership*
+    - tanker*
+    - cruise ship*
+    - bulk carrier*
+    - freighter*
+    - port
+    - ports
+    - harbour*
+    - harbor*
+    - seaport*
+  B_emission:
+    - emission*
+    - pollution
+    - pollut*
+    - exhaust
+    - cs:SOx
+    - cs:SOX
+    - SO2
+    - SO₂
+    - sulphur
+    - sulfur
+    - cs:NOx
+    - cs:NOX
+    - NO2
+    - NO₂
+    - PM2.5
+    - PM10
+    - particulate*
+    - black carbon
+    - soot
+    - carbon dioxide
+    - CO2
+    - CO₂
+    - methane
+    - methane slip
+    - greenhouse gas*
+    - GHG*
+  C_regulation:
+    - cs:IMO
+    - International Maritime Organization
+    - MARPOL
+    - cs:MEPC
+    - cs:ECA
+    - cs:ECAs
+    - cs:SECA
+    - emission control area*
+    - regulation*
+    - maritime regulation*
+    - fuel standard*
+    - net-zero framework
+    - FuelEU
+    - cs:ETS
+    - carbon levy
+    - carbon price
+  D_mitigation:
+    - scrubber*
+    - shore power
+    - onshore power
+    - cold ironing
+    - electrification
+    - electric ship*
+    - battery ship*
+    - cs:LNG
+    - methanol
+    - ammonia
+    - hydrogen
+    - alternative fuel*
+    - e-fuel*
+    - biofuel*
+    - slow steaming
+    - speed reduction
+    - wind propulsion
+    - wind-assisted
+    - decarboni*
+  E_health_env:
+    - air pollution
+    - air quality
+    - respiratory
+    - cardiovascular
+    - health
+    - asthma
+    - lung*
+    - premature death*
+    - mortality
+    - coastal
+    - port city
+    - port cities
+    - port communit*
+    - environmental justice
+    - climate
+    - ecosystem*
+    - ocean acidification
+
+# Exclusion rules against well-known false positives (fandom "shipping",
+# e-commerce "free shipping", ...). A post matching `patterns` is dropped
+# UNLESS it also matches one of `rescue_terms`; a post matching
+# `hard_patterns` is always dropped. hard_patterns were added after inspecting
+# the Phase A sample and the BERTopic clusters (2026-09-27).
+exclusions:
+  patterns:
+    - free shipping
+    - re:shipping (?:label|cost|fee|time|delay|update|address|confirmation)s?
+    - re:\b(?:i|we) ship (?:them|these|those|him|her)\b
+    - re:\bship(?:ping)? (?:them|these two)\b
+    - re:\b(?:otp|fanfic|fandom)\b
+    - order shipped
+    - re:\bships? (?:worldwide|today|tomorrow|next week)\b
+  hard_patterns:
+    - exhaust port*
+    - thermal exhaust
+    - Death Star
+    - re:\b(?:usb|charging|serial|hdmi) ports?\b
+    - re:\bport (?:wine|forwarding|number)s?\b
+    - Port Sulphur
+    - scavenging system
+    - vesselalert
+    - red sox
+    - white sox
+    - blood vessel*
+    - Port Talbot
+    - Port Arthur
+    - starship*
+    - spaceship*
+    - space ship*
+    - exhaust fan*
+  rescue_terms:
+    - vessel*
+    - maritime
+    - cargo ship*
+    - container ship*
+    - tanker*
+    - cs:IMO
+    - MARPOL
+    - bunker*
+    - seafarer*
+
+# ---------------------------------------------------------------------------
+# Search queries sent to app.bsky.feed.searchPosts.
+# The API performs implicit AND between words; OR is not reliably supported,
+# so the boolean concept query is expanded into pairs and the full boolean
+# rule is re-applied locally (see `datasets`).
+# ---------------------------------------------------------------------------
+search:
+  ship_terms: [ship, ships, shipping, vessel, vessels, maritime, "cargo ship", "container ship", tanker, "cruise ship", port]
+  emission_terms: [emissions, emission, pollution, exhaust, SOx, NOx, "PM2.5", "particulate", "black carbon", CO2, methane, "greenhouse gas", GHG, sulphur, sulfur]
+  # Stand-alone queries (already specific enough on their own)
+  extra_queries:
+    - MARPOL
+    - "IMO net-zero"
+    - "IMO net zero framework"
+    - "emission control area"
+    - "shore power"
+    - "cold ironing"
+    - "ship scrubber"
+    - "scrubber washwater"
+    - "FuelEU Maritime"
+    - "shipping decarbonisation"
+    - "shipping decarbonization"
+    - "maritime decarbonisation"
+    - "maritime decarbonization"
+    - "port air quality"
+    - "ship air pollution"
+  # Optional language filter passed to the API (null = all languages)
+  lang: null
+
+# ---------------------------------------------------------------------------
+# Dataset definitions (evaluated locally on text [+ link card text])
+# Each rule is a list of category names that must ALL match (AND);
+# within a category any term may match (OR).
+# ---------------------------------------------------------------------------
+datasets:
+  core:        [A_ship, B_emission]
+  health:      [A_ship, B_emission, E_health_env]
+  policy:      [A_ship, B_emission, C_regulation]
+  technology:  [A_ship, B_emission, D_mitigation]
+
+# Keyword-sensitivity analysis (Validation 2): a minimal vs an expanded rule
+sensitivity:
+  minimal:
+    A_ship: [ship, ships, shipping, vessel*, maritime]
+    B_emission: [emission*, pollution, exhaust]
+  expanded: core   # = datasets.core with the full dictionary
+
+# ---------------------------------------------------------------------------
+# Topic dictionary (RQ3, Networks E and F). Each topic belongs to a group.
+# ---------------------------------------------------------------------------
+topic_groups:
+  pollutant: [SOx, NOx, PM, black_carbon, CO2, methane, GHG]
+  health: [air_pollution, respiratory_health, cardiovascular_health, health_general, mortality]
+  climate_env: [climate_change, ocean_marine_env, ecosystem]
+  technology: [LNG, methanol, ammonia, hydrogen, alternative_fuels, electrification_shore_power, scrubbers, slow_steaming, wind_propulsion, biofuels]
+  governance: [IMO, MARPOL, ECA, EU_ETS_FuelEU, carbon_pricing, regulation_general]
+  place_justice: [ports, coastal_communities, environmental_justice]
+  vessel_type: [cruise_ships, container_shipping, tankers]
+
+topics:
+  SOx: [cs:SOx, cs:SOX, SO2, SO₂, sulphur, sulfur, sulphur oxide*, sulfur oxide*]
+  NOx: [cs:NOx, cs:NOX, NO2, NO₂, nitrogen oxide*, nitrogen dioxide]
+  PM: [PM2.5, PM10, particulate*, fine particle*, ultrafine]
+  black_carbon: [black carbon, soot]
+  CO2: [CO2, CO₂, carbon dioxide, carbon emission*]
+  methane: [methane, methane slip, CH4]
+  GHG: [greenhouse gas*, GHG*]
+  air_pollution: [air pollution, air quality, smog, air pollutant*]
+  respiratory_health: [respiratory, asthma, lung*, COPD, breathing]
+  cardiovascular_health: [cardiovascular, heart disease, heart attack*, stroke*]
+  health_general: [health, public health, illness*, disease*, hospital*]
+  mortality: [premature death*, mortality, deaths, early death*]
+  climate_change: [climate, global warming, climate change, climate crisis, net zero, net-zero]
+  ocean_marine_env: [ocean acidification, marine life, marine environment, washwater, wash water, oil spill*, underwater noise]
+  ecosystem: [ecosystem*, biodiversity, whale*, coral*]
+  LNG: [cs:LNG, liquefied natural gas]
+  methanol: [methanol, e-methanol]
+  ammonia: [ammonia]
+  hydrogen: [hydrogen, cs:H2]
+  alternative_fuels: [alternative fuel*, zero-emission fuel*, green fuel*, e-fuel*, clean fuel*]
+  biofuels: [biofuel*, biodiesel, cs:HVO]
+  electrification_shore_power: [shore power, onshore power, cold ironing, electrification, electric ship*, battery ship*, electric ferr*, battery-electric]
+  scrubbers: [scrubber*, exhaust gas cleaning, cs:EGCS]
+  slow_steaming: [slow steaming, speed reduction, slow down ships, speed limit*]
+  wind_propulsion: [wind propulsion, wind-assisted, rotor sail*, sail cargo, wingsail*]
+  IMO: [cs:IMO, International Maritime Organization, cs:MEPC]
+  MARPOL: [MARPOL, Annex VI]
+  ECA: [cs:ECA, cs:ECAs, cs:SECA, emission control area*]
+  EU_ETS_FuelEU: [FuelEU, cs:ETS, EU emissions trading, emissions trading system]
+  carbon_pricing: [carbon price, carbon pricing, carbon levy, carbon tax, cs:GHG levy, net-zero framework, net zero framework]
+  regulation_general: [regulation*, regulator*, rule*, standard*, policy, policies, legislation]
+  ports: [port, ports, harbour*, harbor*, seaport*, terminal*, port authorit*]
+  coastal_communities: [coastal, port city, port cities, port communit*, waterfront, neighbourhood*, neighborhood*, residents]
+  environmental_justice: [environmental justice, environmental racism, fenceline, frontline communit*, disproportionate*]
+  cruise_ships: [cruise ship*, cruise line*, cruise industry]
+  container_shipping: [container ship*, containership*, container shipping, Maersk, cs:MSC, CMA CGM]
+  tankers: [tanker*, bulk carrier*, oil tanker*]

@@ -1,0 +1,166 @@
+# ---------------------------------------------------------------------------
+# Rule-based actor classification (RQ1). Applied to displayName + profile
+# description (+ handle). First matching rule in `priority` order wins.
+# Override individual accounts in config/actor_overrides.csv (did,actor_type).
+# Always validate against the manually coded sample (Validation 1).
+# Term syntax: see keywords.yaml.
+# ---------------------------------------------------------------------------
+
+priority:
+  - government
+  - port
+  - maritime_industry
+  - energy_industry
+  - ngo
+  - media
+  - health_professional
+  - researcher
+  - activist
+  - general_user
+
+rules:
+  government:
+    - ministry
+    - ministerie
+    - department of
+    - cs:EPA
+    - agency
+    - regulator
+    - government
+    - official account
+    - cs:IMO
+    - European Commission
+    - cs:MEP
+    - member of parliament
+    - senator
+    - councillor
+    - councilmember
+    - mayor
+    - re:\.gov(?:\.[a-z]{2})?\b
+    - re:\bgov\.uk\b
+  port:
+    - port authority
+    - port of
+    - havenbedrijf
+    - hamnen
+    - harbour authority
+    - harbor department
+  maritime_industry:
+    - shipowner*
+    - shipping company
+    - shipping line
+    - ship management
+    - maritime industry
+    - classification society
+    - cs:DNV
+    - Lloyd's Register
+    - shipbuilder*
+    - shipyard
+    - naval architect*
+    - maritime consultant*
+    - chartering
+    - bunkering
+  energy_industry:
+    - oil and gas
+    - energy company
+    - fuel supplier
+    - cs:LNG
+    - e-fuel*
+    - hydrogen company
+    - renewables developer
+  ngo:
+    - cs:NGO
+    - non-profit
+    - nonprofit
+    - non profit
+    - charity
+    - foundation
+    - campaign group
+    - Transport & Environment
+    - Clean Shipping Coalition
+    - Pacific Environment
+    - Opportunity Green
+    - Stand.earth
+    - Friends of the Earth
+    - Greenpeace
+    - cs:WWF
+    - Earthjustice
+    - cs:ICCT
+    - Clean Air Task Force
+    - Environmental Defense Fund
+    - Seas At Risk
+    - Ocean Conservancy
+  media:
+    - journalist
+    - reporter
+    - correspondent
+    - editor
+    - newsroom
+    - news
+    - magazine
+    - newspaper
+    - podcast
+    - broadcaster
+    - Splash247
+    - Lloyd's List
+    - TradeWinds
+    - gCaptain
+    - Hellenic Shipping
+    - Carbon Brief
+  health_professional:
+    - physician
+    - doctor
+    - cs:MD
+    - nurse
+    - epidemiolog*
+    - public health
+    - pulmonolog*
+    - cardiolog*
+    - respiratory
+    - medical
+  researcher:
+    - professor
+    - prof.
+    - cs:PhD
+    - postdoc*
+    - researcher
+    - scientist
+    - lecturer
+    - research fellow
+    - university
+    - institute
+    - atmospheric
+    - climate scientist
+    - modeller
+    - modeler
+    - re:\b(?:univ|uni)\b
+    - re:\.ac\.[a-z]{2}\b
+    - re:\.edu\b
+  activist:
+    - activist
+    - campaigner
+    - organizer
+    - organiser
+    - climate justice
+    - extinction rebellion
+    - cs:XR
+    - fridays for future
+    - direct action
+  general_user: []
+
+# Mapping from fine-grained actor type to analysis domain (RQ4)
+domains:
+  researcher: science
+  health_professional: science
+  ngo: environmental
+  activist: environmental
+  media: media
+  government: policy
+  maritime_industry: industry
+  port: industry
+  energy_industry: industry
+  general_user: public
+  other: other
+
+# Organizational (non-individual) types, used for anonymisation decisions
+organizational_types: [ngo, government, media, maritime_industry, port, energy_industry]
