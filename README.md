@@ -2,8 +2,6 @@
 
 Code for
 
-> Naganawa, H. and Yoshida, M. *Regulatory events and issue segmentation in public attention to the environmental burdens of shipping on Bluesky.* Submitted to *PNAS Nexus*.
-
 The code collects public Bluesky posts about the environmental burdens of shipping (2023 to 28 September 2026), filters them, assigns burden themes and topics, builds the like, repost, reply and quote networks, and produces the tables and figures of the paper.
 
 **Data:** the identifiers, pseudonymous account ids, labels, interaction edges and aggregate results are on Hugging Face: <https://huggingface.co/datasets/hisa0331/shipping-attention-bluesky>. Post text and account information are not redistributed. Use `release/hydrate.py` to retrieve post text from the public API.
