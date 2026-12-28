@@ -4,7 +4,7 @@ Code for
 
 The code collects public Bluesky posts about the environmental burdens of shipping (2023 to 28 September 2026), filters them, assigns burden themes and topics, builds the like, repost, reply and quote networks, and produces the tables and figures of the paper.
 
-**Data:** the identifiers, pseudonymous account ids, labels, interaction edges and aggregate results are on Hugging Face: <https://huggingface.co/datasets/hisa0331/shipping-attention-bluesky>. Post text and account information are not redistributed. Use `release/hydrate.py` to retrieve post text from the public API.
+**Data:** the post identifiers and labels, the pseudonymous interaction network and aggregate results are on Hugging Face: <https://huggingface.co/datasets/hisa0331/shipping-attention-bluesky>. Post text and account information are not redistributed. Use `release/hydrate.py` to retrieve post text from the public API.
 
 ## Contents
 
@@ -73,7 +73,7 @@ The manual validation of the filter and themes (precision, recall, Cohen's κ) a
 
 ## Privacy
 
-The released data identify accounts only by salted hashes (`acct_xxxxxxxxxxxx`). The salt is kept private (`SHIPSENSE_RELEASE_SALT`). Post AT URIs contain the author's DID, as any public Bluesky post link does; they are released so that posts can be retrieved, and posts deleted by their authors can no longer be retrieved.
+Post AT URIs contain the author's DID, as any public Bluesky post link does; they are released so that posts can be retrieved, and posts deleted by their authors can no longer be retrieved. Accounts in the interaction network are identified only by salted hashes (`acct_xxxxxxxxxxxx`; the salt `SHIPSENSE_RELEASE_SALT` is kept private), and these pseudonyms appear only in tables without post identifiers or exact times, so they cannot be joined to the DIDs in the URIs. See `release/build_release.py`.
 
 ## License
 

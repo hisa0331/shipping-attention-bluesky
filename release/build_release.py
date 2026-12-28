@@ -1,7 +1,7 @@
 """Build the public data release (Hugging Face dataset) from the private processed data.
 
-The release contains identifiers, pseudonymous account ids, labels, interaction edges
-and aggregate results. It contains no post text, handles, display names or profile text.
+The release contains post identifiers and labels, pseudonymous interaction edges and account
+values (never in the same table as post identifiers), and aggregate results. It contains no post text, handles, display names or profile text.
 
     export SHIPSENSE_RELEASE_SALT=<random secret, never published>
     python release/build_release.py --out ../shipping-attention-bluesky-data
@@ -44,10 +44,17 @@ def pseudonymizer(salt: str):
 
 
 def build(out: Path, salt: str) -> None:
+    """No table links a pseudonymous account id to a post: the AT URI of a post contains its
+    author's DID, so any row holding both would reveal the DID behind the pseudonym (and,
+    through the interaction edges, what that account liked or reposted).
+      posts, links      -> post-level, no account ids
+      interactions      -> account-level, no post URIs, year only
+      accounts          -> account-level, no counts or times that could be matched to posts
+    """
     pid = pseudonymizer(salt)
     (out / "data").mkdir(parents=True, exist_ok=True)
 
-    # ---------------------------------------------------------------- posts
+    # ---------------------------------------------------------------- posts (no account ids)
     allp = pd.read_parquet(P / "posts_all.parquet")
     ana = pd.read_parquet(P / "posts.parquet", columns=["uri"])
     th = pd.read_parquet(P / "post_themes.parquet")
@@ -55,7 +62,6 @@ def build(out: Path, salt: str) -> None:
     bt = pd.read_parquet(P / "post_bertopic.parquet")
     posts = pd.DataFrame({
         "uri": allp["uri"],
-        "author_id": allp["author_did"].map(pid),
         "timestamp": pd.to_datetime(allp["timestamp"], utc=True).dt.strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
         "year": pd.to_datetime(allp["timestamp"], utc=True).dt.year.astype("Int64"),
         "lang": allp["lang"],
@@ -75,38 +81,33 @@ def build(out: Path, salt: str) -> None:
         posts[c] = posts[c].map(lambda v: [x for x in v] if isinstance(v, (list, np.ndarray)) else None)
     posts.to_parquet(out / "data" / "posts.parquet", index=False)
 
-    # ---------------------------------------------------------------- interactions
+    # ---------------------------------------------------------------- interactions (no post URIs, year only)
     e = pd.read_parquet(P / "edges_pone.parquet")
-    inter = pd.DataFrame({
-        "layer": e["layer"], "source_id": e["src"].map(pid), "target_id": e["dst"].map(pid),
-        "post_uri": e["post_uri"],
-        "timestamp": pd.to_datetime(e["timestamp"], utc=True).dt.strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
-        "year": e["year"].astype("Int64"),
-    })
+    inter = pd.DataFrame({"layer": e["layer"], "source_id": e["src"].map(pid), "target_id": e["dst"].map(pid),
+                          "year": e["year"].astype("Int64")})
+    inter = inter.sample(frac=1, random_state=0).sort_values(["layer", "year"], kind="stable").reset_index(drop=True)
     inter.to_parquet(out / "data" / "interactions.parquet", index=False)
 
-    # ---------------------------------------------------------------- links (domains only)
+    # ---------------------------------------------------------------- links (post-level, no account ids)
     lk = pd.read_parquet(P / "links_pone.parquet")
-    links = pd.DataFrame({"uri": lk["uri"], "author_id": lk["author_did"].map(pid), "year": lk["year"],
+    links = pd.DataFrame({"uri": lk["uri"], "year": lk["year"],
                           # links to a handle subdomain (<name>.bsky.social) would name an account
                           "domain": lk["domain"].str.replace(r"^.+\.bsky\.social$", "bsky.social", regex=True),
                           "automated_account": lk["automated"],
                           "mbfc_bias": lk["bias"], "mbfc_fact": lk["fact"], "lin_quality": lk["lin"]})
     links.to_parquet(out / "data" / "links.parquet", index=False)
 
-    # ---------------------------------------------------------------- accounts that posted
-    a = pd.read_parquet(P / "posts.parquet", columns=["uri", "author_did", "timestamp"])
-    acc = a.groupby("author_did").agg(n_posts=("uri", "size"), first_post=("timestamp", "min"))
-    acc["first_post"] = pd.to_datetime(acc["first_post"], utc=True).dt.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
-    users = pd.read_parquet(P / "users.parquet", columns=["did", "followers_count", "bot_score", "is_bot"]).set_index("did")
-    acc = acc.join(users)
+    # ---------------------------------------------------------------- accounts that posted (no post-derived counts/times)
+    a = pd.read_parquet(P / "posts.parquet", columns=["author_did"])
+    acc = pd.DataFrame(index=pd.Index(a["author_did"].unique(), name="author_did"))
+    users = pd.read_parquet(P / "users.parquet", columns=["did", "is_bot"]).set_index("did")
     auto = set(lk.loc[lk["automated"], "author_did"])
-    acc["automated"] = acc.index.isin(auto) | acc["is_bot"].fillna(False).astype(bool)
+    acc["automated"] = acc.index.isin(auto) | users["is_bot"].reindex(acc.index).fillna(False).astype(bool).values
     # source bias (left -1, center 0, right +1) over rated links, excluding automated accounts
     ok = lk[~lk["automated"] & lk["bias"].notna()]
     sb = ok.assign(s=ok["bias"].map({"left": -1, "center": 0, "right": 1})).groupby("author_did")["s"].agg(["mean", "size"])
     acc["source_bias"] = sb["mean"]
-    acc["n_rated_links"] = sb["size"].reindex(acc.index).fillna(0).astype(int)
+    acc["source_bias_min2"] = sb["size"].reindex(acc.index).fillna(0) >= 2
     # issue focus: -1 ports & health ... +1 climate governance (posts in exactly one of the two clusters)
     cl = pd.read_csv(R / "topic_clusters.csv").set_index("topic")["cluster"]
     local, gov = int(cl["ports"]), int(cl["IMO"])
@@ -115,9 +116,10 @@ def build(out: Path, salt: str) -> None:
     t = t[t["lo"] ^ t["gv"]]
     g = t.groupby("author_did").agg(n=("uri", "size"), gv=("gv", "sum"))
     acc["issue_focus"] = (2 * g["gv"] - g["n"]) / g["n"]
-    acc["n_issue_posts"] = g["n"].reindex(acc.index).fillna(0).astype(int)
-    acc = acc.drop(columns=["is_bot"]).reset_index().rename(columns={"author_did": "author_id"})
-    acc["author_id"] = acc["author_id"].map(pid)
+    acc["issue_focus_min2"] = g["n"].reindex(acc.index).fillna(0) >= 2
+    acc = acc.reset_index()
+    acc.insert(0, "account_id", acc.pop("author_did").map(pid))
+    acc = acc.sample(frac=1, random_state=0).sort_values("account_id").reset_index(drop=True)
     acc.to_parquet(out / "data" / "accounts.parquet", index=False)
 
     # ---------------------------------------------------------------- dictionaries, results, scripts

@@ -31,7 +31,7 @@ configs:
 
 This dataset accompanies the paper *Regulatory events and issue segmentation in public attention to the environmental burdens of shipping on Bluesky* (Naganawa and Yoshida, submitted to *PNAS Nexus*). It contains identifiers and labels for 31,938 Bluesky posts about shipping and emissions or pollution, retrieved with 180 search queries up to 28 September 2026. The 22,608 posts that passed the relevance filter (from 9,347 accounts) are the analyzed posts of the paper. It also contains 156,085 likes, reposts, replies and quotes between accounts, and the aggregate tables behind the paper's tables and figures.
 
-The dataset contains **no post text, handles, display names or profile text**. Accounts are identified only by salted hashes. Post text can be retrieved from the AT URIs through the public Bluesky API (see [Retrieving post text](#retrieving-post-text)).
+The dataset contains **no post text, handles, display names or profile text**. Post-level tables (`posts`, `links`) contain no account identifiers, and account-level tables (`interactions`, `accounts`) contain only salted-hash pseudonyms and no post identifiers, so the pseudonyms cannot be joined to posts or to the DIDs in the AT URIs. Post text can be retrieved from the AT URIs through the public Bluesky API (see [Retrieving post text](#retrieving-post-text)).
 
 Code: <https://github.com/hisa0331/shipping-attention-bluesky>
 
@@ -39,10 +39,10 @@ Code: <https://github.com/hisa0331/shipping-attention-bluesky>
 
 | Path | Content |
 |---|---|
-| `data/posts.parquet` | One row per retrieved post (31,938): identifier, pseudonymous author, time, language, relevance flag, engagement counts, theme labels, dictionary topics, issue clusters, BERTopic topic |
-| `data/interactions.parquet` | One row per interaction (156,085): like, repost, reply or quote, from the responding account to the account responded to |
-| `data/accounts.parquet` | One row per account that wrote an analyzed post (9,347): posts, followers, automation flag, source bias and issue focus |
-| `data/links.parquet` | One row per post and linked domain (16,086): domain and news-source ratings |
+| `data/posts.parquet` | One row per retrieved post (31,938): identifier, time, language, relevance flag, engagement counts, theme labels, dictionary topics, issue clusters, BERTopic topic |
+| `data/interactions.parquet` | One row per interaction (156,085): like, repost, reply or quote, from the responding account to the account responded to, with the year |
+| `data/accounts.parquet` | One row per account that wrote an analyzed post (9,347): automation flag, source bias and issue focus |
+| `data/links.parquet` | One row per post and linked domain (16,086): domain, automated-author flag and news-source ratings |
 | `dictionaries/` | Search queries, relevance filter and exclusion rules, dictionary topics (`keywords.yaml`); theme dictionary (`pressure_themes.yaml`); domain categories (`url_domains.yaml`) |
 | `results/` | Aggregate tables behind the paper's tables and figures (see the code repository for the mapping) |
 | `hydrate.py` | Retrieves post text from the AT URIs |
@@ -53,7 +53,6 @@ Code: <https://github.com/hisa0331/shipping-attention-bluesky>
 | Field | Type | Description |
 |---|---|---|
 | `uri` | string | AT URI of the post (`at://<did>/app.bsky.feed.post/<rkey>`) |
-| `author_id` | string | Pseudonymous author id (`acct_` + 12 hex characters of a salted SHA-256), consistent across all files of this release |
 | `timestamp` | string | Post time in UTC (ISO 8601): `createdAt`, or `indexedAt` when the two differ by more than 24 h |
 | `year` | int | Year of `timestamp` |
 | `lang` | string | Language declared by the author, or identified with langdetect when none was declared |
@@ -73,34 +72,30 @@ To select the posts analyzed in the paper: `analysed == True`; for yearly compar
 | Field | Type | Description |
 |---|---|---|
 | `layer` | string | `like`, `repost`, `reply` or `quote` |
-| `source_id` | string | Account that liked, reposted, replied or quoted |
-| `target_id` | string | Author of the post that was responded to |
-| `post_uri` | string | The post that was responded to |
-| `timestamp` | string | Time of the interaction in UTC. For reposts, the time of the original post (the API does not return the time of reposting) |
-| `year` | int | Year of `timestamp` |
+| `source_id` | string | Pseudonymous id (`acct_` + 12 hex characters of a salted SHA-256) of the account that liked, reposted, replied or quoted |
+| `target_id` | string | Pseudonymous id of the author of the post that was responded to |
+| `year` | int | Year of the interaction (UTC). For reposts, the year of the original post, as the API does not return the time of reposting |
 
-Likes, reposts and quotes were retrieved for analyzed posts that had at least one of them. Replies and quotes made by analyzed posts to other posts are also included. Self-loops have been removed.
+Likes, reposts and quotes were retrieved for analyzed posts that had at least one of them. Replies and quotes made by analyzed posts to other posts are also included. Self-loops have been removed. Rows are in random order within each layer and year. Post identifiers and exact times are omitted because they would reveal the DID behind `target_id`. The monthly network sizes of the paper are in `results/network_monthly.csv`.
 
 ## `data/accounts.parquet`
 
 | Field | Type | Description |
 |---|---|---|
-| `author_id` | string | Pseudonymous account id |
-| `n_posts` | int | Analyzed posts by the account |
-| `first_post` | string | Time of the account's first analyzed post (UTC); used to identify new posters |
-| `followers_count` | int | Followers at collection time |
-| `bot_score` | float | Heuristic automation score (weighted indicators; see the paper) |
-| `automated` | bool | Shared more than 100 links or has `bot_score` ≥ 0.5 (342 accounts); their links are excluded from the source analysis |
+| `account_id` | string | Pseudonymous account id, as in `interactions` |
+| `automated` | bool | Shared more than 100 links or has a heuristic automation score ≥ 0.5 (342 accounts); their links are excluded from the source analysis |
 | `source_bias` | float | Mean political bias of the rated links shared (left −1, center 0, right +1); empty without rated links or for automated accounts |
-| `n_rated_links` | int | Number of rated links behind `source_bias` |
+| `source_bias_min2` | bool | `source_bias` is based on at least two rated links |
 | `issue_focus` | float | Mean over posts in exactly one of the clusters ports and health (−1) and climate governance (+1) |
-| `n_issue_posts` | int | Number of posts behind `issue_focus` |
+| `issue_focus_min2` | bool | `issue_focus` is based on at least two posts (sensitivity analysis of the paper) |
+
+Counts of posts, follower counts and times of first posts are omitted because they could be matched to the posts. Counts of new posters by day and week are in `results/activity_weekly.csv` and `results/activity_peak_days.csv`.
 
 ## `data/links.parquet`
 
 | Field | Type | Description |
 |---|---|---|
-| `uri`, `author_id`, `year` | | Post, author and year |
+| `uri`, `year` | | Post and year |
 | `domain` | string | Domain of the link after expanding shortened URLs (counted once per post) |
 | `automated_account` | bool | The author is an automated account (excluded from the source analysis) |
 | `mbfc_bias`, `mbfc_fact` | string | Political bias (left / center / right) and factual reporting (high / mixed / low) from Baly et al. (2020), based on Media Bias/Fact Check |
@@ -112,13 +107,14 @@ Likes, reposts and quotes were retrieved for analyzed posts that had at least on
 import pandas as pd
 from scipy.stats import spearmanr
 
-acc = pd.read_parquet("data/accounts.parquet").set_index("author_id")
+acc = pd.read_parquet("data/accounts.parquet").set_index("account_id")
 x = acc["issue_focus"].dropna()
 e = pd.read_parquet("data/interactions.parquet")
 e = e[(e.layer == "like") & e.source_id.isin(x.index) & e.target_id.isin(x.index)]
 e = e.drop_duplicates(["source_id", "target_id"])
 xn = e.assign(xj=e.target_id.map(x)).groupby("source_id")["xj"].mean()
 print(len(xn), spearmanr(xn.index.map(x), xn))   # 1269 accounts, rho = 0.25
+# sensitivity: acc[acc.issue_focus_min2] and at least two neighbors -> 219 accounts, rho = 0.33
 ```
 
 ## Retrieving post text
@@ -136,7 +132,7 @@ Posts were retrieved with `app.bsky.feed.searchPosts` using 180 queries (165 com
 
 ## Ethics and privacy
 
-All data were public on Bluesky. Accounts are pseudonymized with a secret salt. Post AT URIs contain the author's DID, as any public post link does; they are included so that posts can be retrieved, and posts that authors delete can no longer be retrieved. Do not attempt to identify or contact individual users.
+All data were public on Bluesky. Post AT URIs contain the author's DID, as any public post link does; they are included so that posts can be retrieved, and posts that authors delete can no longer be retrieved. Account pseudonyms are salted hashes with a secret salt and appear only in tables without post identifiers or exact times, so they cannot be joined to the DIDs in the URIs. Because the underlying likes, reposts, replies and quotes are themselves public on Bluesky, a person who collects them again could match part of the pseudonymous network to accounts by its structure; this cannot be prevented by pseudonymization alone. Do not attempt to identify or contact individual users.
 
 ## License and citation
 
